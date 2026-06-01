@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paradise Cove Lawn Mowing Service</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated grass background */
+        .grass-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Lawn mower animation */
+        .lawn-mower {
+            position: fixed;
+            bottom: 30%;
+            left: -150px;
+            width: 150px;
+            height: 100px;
+            z-index: 2;
+            animation: mowLawn 8s linear infinite;
+        }
+
+        @keyframes mowLawn {
+            0% {
+                left: -150px;
+            }
+            100% {
+                left: 100vw;
+            }
+        }
+
+        /* Lawn mower SVG styling */
+        .mower-body {
+            fill: #DC143C;
+            stroke: #8B0000;
+            stroke-width: 2;
+        }
+
+        .mower-wheel {
+            fill: #333;
+            stroke: #000;
+            stroke-width: 2;
+        }
+
+        .mower-handle {
+            stroke: #8B4513;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .mower-blade {
+            fill: #FFD700;
+            stroke: #FFA500;
+            stroke-width: 1;
+        }
+
+        /* Grass stripes that get "cut" */
+        .grass-stripe {
+            position: absolute;
+            width: 100%;
+            height: 10px;
+            background: repeating-linear-gradient(
+                90deg,
+                #228B22 0px,
+                #228B22 20px,
+                #32CD32 20px,
+                #32CD32 40px
+            );
+            opacity: 0.8;
+        }
+
+        .grass-stripe-1 { top: 55%; }
+        .grass-stripe-2 { top: 60%; }
+        .grass-stripe-3 { top: 65%; }
+
+        /* Cut grass effect */
+        .mowed-area {
+            position: absolute;
+            width: 150px;
+            height: 30px;
+            background: linear-gradient(180deg, #90EE90 0%, #9ACD32 100%);
+            opacity: 0.6;
+        }
+
+        /* Content overlay */
+        .content {
+            position: relative;
+            z-index: 3;
+            padding: 40px;
+            text-align: center;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #DC143C;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .tagline {
+            color: #228B22;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .description {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .booking-info {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-left: 5px solid #DC143C;
+        }
+
+        .booking-info h2 {
+            color: #228B22;
+            margin-bottom: 15px;
+        }
+
+        .booking-info p {
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+
+        .days-list {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .day-badge {
+            background: #228B22;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated grass background -->
+    <div class="grass-background">
+        <div class="grass-stripe grass-stripe-1"></div>
+        <div class="grass-stripe grass-stripe-2"></div>
+        <div class="grass-stripe grass-stripe-3"></div>
+    </div>
+
+    <!-- Animated lawn mower -->
+    <div class="lawn-mower">
+        <svg viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Mower body -->
+            <rect x="30" y="30" width="90" height="50" rx="5" class="mower-body"/>
+            
+            <!-- Mower deck -->
+            <rect x="35" y="75" width="80" height="5" fill="#8B0000"/>
+            
+            <!-- Left wheel -->
+            <circle cx="50" cy="80" r="15" class="mower-wheel"/>
+            <circle cx="50" cy="80" r="12" fill="#666"/>
+            <circle cx="50" cy="80" r="8" fill="#444"/>
+            
+            <!-- Right wheel -->
+            <circle cx="110" cy="80" r="15" class="mower-wheel"/>
+            <circle cx="110" cy="80" r="12" fill="#666"/>
+            <circle cx="110" cy="80" r="8" fill="#444"/>
+            
+            <!-- Handle -->
+            <path d="M 70 30 Q 70 10 75 5" class="mower-handle"/>
+            <path d="M 85 30 Q 85 10 80 5" class="mower-handle"/>
+            
+            <!-- Cutting blade indicator -->
+            <line x1="40" y1="75" x2="110" y2="75" stroke="#FFD700" stroke-width="2" opacity="0.8"/>
+            <text x="75" y="50" font-size="12" text-anchor="middle" fill="white" font-weight="bold">MOWING</text>
+        </svg>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+        <div class="header">
+            <h1>🏕️ Paradise Cove Lawn Mowing</h1>
+            <p class="tagline">Professional Lawn Care Service</p>
+        </div>
+
+        <div class="description">
+            <p>Welcome to Paradise Cove's premium lawn mowing service! We provide professional grass cutting at an affordable price. Book your lawn mowing appointment today and keep your yard looking pristine!</p>
+        </div>
+
+        <div class="booking-info">
+            <h2>📅 How to Book</h2>
+            <p><strong>Available Days:</strong></p>
+            <div class="days-list">
+                <span class="day-badge">Friday</span>
+                <span class="day-badge">Saturday</span>
+                <span class="day-badge">Sunday</span>
+            </div>
+            <p><strong>Location:</strong> Paradise Cove Campground</p>
+            <p><strong>Service:</strong> Professional Lawn Mowing</p>
+            <p><strong>Price:</strong> Minimal Charge - Affordable Rates!</p>
+            <p style="margin-top: 20px; font-size: 1.2em;"><strong>Contact us to schedule your mowing date!</strong></p>
+        </div>
+    </div>
+</body>
+</html>
