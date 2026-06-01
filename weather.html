@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJ Mowing - Weather Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated grass background */
+        .grass-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Lawn mower animation */
+        .lawn-mower {
+            position: fixed;
+            bottom: 30%;
+            left: -150px;
+            width: 150px;
+            height: 100px;
+            z-index: 2;
+            animation: mowLawn 8s linear infinite;
+        }
+
+        @keyframes mowLawn {
+            0% {
+                left: -150px;
+            }
+            100% {
+                left: 100vw;
+            }
+        }
+
+        /* Lawn mower SVG styling */
+        .mower-body {
+            fill: #DC143C;
+            stroke: #8B0000;
+            stroke-width: 2;
+        }
+
+        .mower-wheel {
+            fill: #333;
+            stroke: #000;
+            stroke-width: 2;
+        }
+
+        .mower-handle {
+            stroke: #8B4513;
+            stroke-width: 3;
+            fill: none;
+        }
+
+        .mower-blade {
+            fill: #FFD700;
+            stroke: #FFA500;
+            stroke-width: 1;
+        }
+
+        /* Grass stripes that get "cut" */
+        .grass-stripe {
+            position: absolute;
+            width: 100%;
+            height: 10px;
+            background: repeating-linear-gradient(
+                90deg,
+                #228B22 0px,
+                #228B22 20px,
+                #32CD32 20px,
+                #32CD32 40px
+            );
+            opacity: 0.8;
+        }
+
+        .grass-stripe-1 { top: 55%; }
+        .grass-stripe-2 { top: 60%; }
+        .grass-stripe-3 { top: 65%; }
+
+        /* Navigation */
+        nav {
+            position: relative;
+            z-index: 4;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 40px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #228B22;
+            font-weight: bold;
+            font-size: 1.05em;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: #DC143C;
+        }
+
+        /* Content overlay */
+        .content {
+            position: relative;
+            z-index: 3;
+            padding: 40px;
+            text-align: center;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #DC143C;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .tagline {
+            color: #228B22;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .owner-info {
+            color: #333;
+            font-size: 1em;
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .owner-info strong {
+            color: #DC143C;
+        }
+
+        /* Weather Dashboard */
+        .weather-dashboard {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 800px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .weather-dashboard h2 {
+            color: #228B22;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        .location-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .location-input input {
+            padding: 12px 20px;
+            border: 2px solid #228B22;
+            border-radius: 5px;
+            font-size: 1em;
+            min-width: 250px;
+        }
+
+        .location-input button {
+            background: #DC143C;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .location-input button:hover {
+            background: #8B0000;
+        }
+
+        .weather-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, #87CEEB, #E0F6FF);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 2px solid #228B22;
+        }
+
+        .weather-card h3 {
+            color: #228B22;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .weather-icon {
+            font-size: 3em;
+            margin: 15px 0;
+        }
+
+        .weather-temp {
+            font-size: 2.5em;
+            color: #DC143C;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .weather-info {
+            font-size: 1.05em;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .weather-condition {
+            background: rgba(34, 139, 34, 0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            color: #228B22;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .hourly-forecast {
+            background: rgba(220, 20, 60, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #DC143C;
+        }
+
+        .hourly-forecast h4 {
+            color: #DC143C;
+            margin-bottom: 15px;
+        }
+
+        .hourly-items {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .hourly-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            min-width: 100px;
+            text-align: center;
+            border: 1px solid #228B22;
+        }
+
+        .hourly-item .time {
+            font-weight: bold;
+            color: #228B22;
+            margin-bottom: 8px;
+        }
+
+        .hourly-item .temp {
+            font-size: 1.2em;
+            color: #DC143C;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            color: #228B22;
+            font-size: 1.2em;
+            padding: 20px;
+        }
+
+        .error-message {
+            background: #FFB6C6;
+            color: #8B0000;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 2px solid #DC143C;
+        }
+
+        .success-message {
+            background: #90EE90;
+            color: #228B22;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 2px solid #228B22;
+        }
+
+        .weather-recommendation {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #FF8C00;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+
+        .booking-info {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-left: 5px solid #DC143C;
+        }
+
+        .booking-info h2 {
+            color: #228B22;
+            margin-bottom: 15px;
+        }
+
+        .booking-info p {
+            margin: 10px 0;
+            font-size: 1.05em;
+        }
+
+        .days-list {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .day-badge {
+            background: #228B22;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated grass background -->
+    <div class="grass-background">
+        <div class="grass-stripe grass-stripe-1"></div>
+        <div class="grass-stripe grass-stripe-2"></div>
+        <div class="grass-stripe grass-stripe-3"></div>
+    </div>
+
+    <!-- Animated lawn mower -->
+    <div class="lawn-mower">
+        <svg viewBox="0 0 150 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Mower body -->
+            <rect x="30" y="30" width="90" height="50" rx="5" class="mower-body"/>
+            
+            <!-- Mower deck -->
+            <rect x="35" y="75" width="80" height="5" fill="#8B0000"/>
+            
+            <!-- Left wheel -->
+            <circle cx="50" cy="80" r="15" class="mower-wheel"/>
+            <circle cx="50" cy="80" r="12" fill="#666"/>
+            <circle cx="50" cy="80" r="8" fill="#444"/>
+            
+            <!-- Right wheel -->
+            <circle cx="110" cy="80" r="15" class="mower-wheel"/>
+            <circle cx="110" cy="80" r="12" fill="#666"/>
+            <circle cx="110" cy="80" r="8" fill="#444"/>
+            
+            <!-- Handle -->
+            <path d="M 70 30 Q 70 10 75 5" class="mower-handle"/>
+            <path d="M 85 30 Q 85 10 80 5" class="mower-handle"/>
+            
+            <!-- Cutting blade indicator -->
+            <line x1="40" y1="75" x2="110" y2="75" stroke="#FFD700" stroke-width="2" opacity="0.8"/>
+            <text x="75" y="50" font-size="12" text-anchor="middle" fill="white" font-weight="bold">MOWING</text>
+        </svg>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="weather.html">Weather</a></li>
+            <li><a href="#booking">Book Now</a></li>
+        </ul>
+    </nav>
+
+    <!-- Content -->
+    <div class="content">
+        <div class="header">
+            <h1>🏕️ SJ Mowing</h1>
+            <p class="tagline">Professional Lawn Care Service at Paradise Cove Campground</p>
+            <div class="owner-info">
+                <p><strong>Owner:</strong> Sondro Cinque - 315-796-9458</p>
+                <p><strong>Co-owner:</strong> Jameson Dumas - 315-702-7588</p>
+            </div>
+        </div>
+
+        <!-- Weather Dashboard -->
+        <div class="weather-dashboard">
+            <h2>🌤️ Weather Dashboard</h2>
+            <p style="margin-bottom: 20px; color: #555;">Check the weather before booking your lawn mowing service!</p>
+            
+            <div class="location-input">
+                <input type="text" id="locationInput" placeholder="Enter city name (e.g., Syracuse, NY)" value="Syracuse, NY">
+                <button onclick="getWeather()">Get Weather</button>
+            </div>
+
+            <div id="weatherContent"></div>
+        </div>
+
+        <div class="booking-info" id="booking">
+            <h2>📅 Service Details</h2>
+            <p><strong>Available Days:</strong></p>
+            <div class="days-list">
+                <span class="day-badge">Friday</span>
+                <span class="day-badge">Saturday</span>
+                <span class="day-badge">Sunday</span>
+            </div>
+            <p><strong>Location:</strong> Paradise Cove Campground</p>
+            <p><strong>Service:</strong> Professional Lawn Mowing</p>
+            <p><strong>Price:</strong> Minimal Charge - Affordable Rates!</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize weather on page load
+        window.addEventListener('load', function() {
+            getWeather();
+        });
+
+        // Allow Enter key to fetch weather
+        document.getElementById('locationInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                getWeather();
+            }
+        });
+
+        async function getWeather() {
+            const location = document.getElementById('locationInput').value.trim();
+            const weatherContent = document.getElementById('weatherContent');
+
+            if (!location) {
+                weatherContent.innerHTML = '<div class="error-message">⚠️ Please enter a location!</div>';
+                return;
+            }
+
+            weatherContent.innerHTML = '<div class="loading">🔄 Fetching weather data...</div>';
+
+            try {
+                // Using Open-Meteo API (free, no API key required)
+                // First, get coordinates from location name
+                const geoResponse = await fetch(
+                    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1&language=en&format=json`
+                );
+                const geoData = await geoResponse.json();
+
+                if (!geoData.results || geoData.results.length === 0) {
+                    weatherContent.innerHTML = '<div class="error-message">❌ Location not found. Please try again with a different name.</div>';
+                    return;
+                }
+
+                const result = geoData.results[0];
+                const latitude = result.latitude;
+                const longitude = result.longitude;
+                const locationName = `${result.name}${result.admin1 ? ', ' + result.admin1 : ''}${result.country ? ', ' + result.country : ''}`;
+
+                // Get weather data
+                const weatherResponse = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`
+                );
+                const weatherData = await weatherResponse.json();
+
+                displayWeather(weatherData, locationName);
+            } catch (error) {
+                console.error('Error fetching weather:', error);
+                weatherContent.innerHTML = '<div class="error-message">❌ Error fetching weather data. Please try again later.</div>';
+            }
+        }
+
+        function displayWeather(data, locationName) {
+            const current = data.current;
+            const hourly = data.hourly;
+            const weatherContent = document.getElementById('weatherContent');
+
+            // Get weather condition text
+            const weatherCondition = getWeatherCondition(current.weather_code);
+            const weatherIcon = getWeatherIcon(current.weather_code);
+
+            // Determine if weather is good for mowing
+            const isMowingFriendly = current.weather_code <= 3 && current.wind_speed_10m < 20 && current.relative_humidity_2m < 90;
+            const recommendation = getMowingRecommendation(current.weather_code, current.wind_speed_10m, current.relative_humidity_2m);
+
+            let html = `
+                <div class="success-message">✅ Weather data loaded for <strong>${locationName}</strong></div>
+                
+                <div class="weather-container">
+                    <div class="weather-card">
+                        <h3>Current Conditions</h3>
+                        <div class="weather-icon">${weatherIcon}</div>
+                        <div class="weather-temp">${Math.round(current.temperature_2m)}°F</div>
+                        <div class="weather-condition">${weatherCondition}</div>
+                        <div class="weather-info">
+                            <strong>Feels Like:</strong> ${Math.round(current.apparent_temperature)}°F<br>
+                            <strong>Humidity:</strong> ${current.relative_humidity_2m}%<br>
+                            <strong>Wind Speed:</strong> ${Math.round(current.wind_speed_10m)} mph
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weather-recommendation">
+                    ${recommendation}
+                </div>
+
+                <div class="hourly-forecast">
+                    <h4>📊 Hourly Forecast (Next 24 Hours)</h4>
+                    <div class="hourly-items">
+            `;
+
+            // Add hourly data
+            for (let i = 0; i < Math.min(24, hourly.time.length); i++) {
+                const time = new Date(hourly.time[i]);
+                const hour = time.getHours();
+                const temp = Math.round(hourly.temperature_2m[i]);
+                const icon = getWeatherIcon(hourly.weather_code[i]);
+
+                html += `
+                    <div class="hourly-item">
+                        <div class="time">${hour}:00</div>
+                        <div style="font-size: 1.5em;">${icon}</div>
+                        <div class="temp">${temp}°F</div>
+                    </div>
+                `;
+            }
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            weatherContent.innerHTML = html;
+        }
+
+        function getWeatherCondition(code) {
+            const conditions = {
+                0: 'Clear sky',
+                1: 'Mainly clear',
+                2: 'Partly cloudy',
+                3: 'Overcast',
+                45: 'Foggy',
+                48: 'Foggy with rime',
+                51: 'Light drizzle',
+                53: 'Moderate drizzle',
+                55: 'Dense drizzle',
+                61: 'Slight rain',
+                63: 'Moderate rain',
+                65: 'Heavy rain',
+                71: 'Slight snow',
+                73: 'Moderate snow',
+                75: 'Heavy snow',
+                77: 'Snow grains',
+                80: 'Slight rain showers',
+                81: 'Moderate rain showers',
+                82: 'Violent rain showers',
+                85: 'Slight snow showers',
+                86: 'Heavy snow showers',
+                95: 'Thunderstorm',
+                96: 'Thunderstorm with hail',
+                99: 'Thunderstorm with hail'
+            };
+            return conditions[code] || 'Unknown';
+        }
+
+        function getWeatherIcon(code) {
+            if (code === 0) return '☀️';
+            if (code === 1 || code === 2) return '🌤️';
+            if (code === 3) return '☁️';
+            if (code === 45 || code === 48) return '🌫️';
+            if (code >= 51 && code <= 67) return '🌧️';
+            if (code >= 71 && code <= 86) return '❄️';
+            if (code >= 95) return '⛈️';
+            return '🌡️';
+        }
+
+        function getMowingRecommendation(weatherCode, windSpeed, humidity) {
+            let recommendation = '🚜 <strong>Mowing Status:</strong> ';
+
+            if (weatherCode > 50 || weatherCode === 45 || weatherCode === 48) {
+                return recommendation + '<span style="color: #8B0000;">❌ NOT RECOMMENDED - Wet conditions will clog the mower and create uneven cuts.</span>';
+            }
+
+            if (windSpeed > 20) {
+                return recommendation + '<span style="color: #8B0000;">❌ NOT RECOMMENDED - Wind is too strong and will scatter grass clippings.</span>';
+            }
+
+            if (humidity > 90) {
+                return recommendation + '<span style="color: #FF8C00;">⚠️ CAUTION - Very high humidity may cause wet grass. Consider scheduling soon.</span>';
+            }
+
+            if (humidity > 75) {
+                return recommendation + '<span style="color: #FFD700;">🟡 ACCEPTABLE - Humidity is slightly elevated but mowing is possible.</span>';
+            }
+
+            return recommendation + '<span style="color: #228B22;">✅ EXCELLENT - Perfect conditions for lawn mowing! Book your service now!</span>';
+        }
+    </script>
+</body>
+</html>
