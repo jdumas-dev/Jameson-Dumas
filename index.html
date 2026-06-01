@@ -94,15 +94,6 @@
         .grass-stripe-2 { top: 60%; }
         .grass-stripe-3 { top: 65%; }
 
-        /* Cut grass effect */
-        .mowed-area {
-            position: absolute;
-            width: 150px;
-            height: 30px;
-            background: linear-gradient(180deg, #90EE90 0%, #9ACD32 100%);
-            opacity: 0.6;
-        }
-
         /* Content overlay */
         .content {
             position: relative;
@@ -131,6 +122,75 @@
             color: #228B22;
             font-size: 1.2em;
             font-weight: bold;
+        }
+
+        /* Booking Form Styles */
+        .booking-form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 500px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .booking-form h2 {
+            color: #228B22;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #228B22;
+            border-radius: 5px;
+            font-size: 1em;
+            font-family: 'Arial', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #DC143C;
+            box-shadow: 0 0 5px rgba(220, 20, 60, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .submit-btn {
+            background: #DC143C;
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #8B0000;
         }
 
         .description {
@@ -176,6 +236,17 @@
             padding: 8px 15px;
             border-radius: 20px;
             font-weight: bold;
+        }
+
+        .success-message {
+            display: none;
+            background: #90EE90;
+            color: #228B22;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border: 2px solid #228B22;
         }
     </style>
 </head>
@@ -223,12 +294,43 @@
             <p class="tagline">Professional Lawn Care Service</p>
         </div>
 
+        <!-- Booking Form -->
+        <div class="booking-form">
+            <div class="success-message" id="successMessage">
+                ✅ Booking request submitted! We'll contact you soon!
+            </div>
+            <h2>📋 Book Your Mowing</h2>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="name">Your Name *</label>
+                    <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="siteNumber">Site Number *</label>
+                    <input type="text" id="siteNumber" name="siteNumber" required placeholder="Enter your campsite number">
+                </div>
+
+                <div class="form-group">
+                    <label for="services">What do you need us to do? *</label>
+                    <textarea id="services" name="services" required placeholder="Describe the mowing service you need (e.g., full lawn mow, edges, trimming, etc.)"></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Booking Request</button>
+            </form>
+        </div>
+
         <div class="description">
             <p>Welcome to SJ Mowing! We provide professional grass cutting at an affordable price for Paradise Cove Campground. Book your lawn mowing appointment today and keep your yard looking pristine!</p>
         </div>
 
         <div class="booking-info">
-            <h2>📅 How to Book</h2>
+            <h2>📅 Service Details</h2>
             <p><strong>Available Days:</strong></p>
             <div class="days-list">
                 <span class="day-badge">Friday</span>
@@ -238,8 +340,40 @@
             <p><strong>Location:</strong> Paradise Cove Campground</p>
             <p><strong>Service:</strong> Professional Lawn Mowing</p>
             <p><strong>Price:</strong> Minimal Charge - Affordable Rates!</p>
-            <p style="margin-top: 20px; font-size: 1.2em;"><strong>Contact us to schedule your mowing date!</strong></p>
         </div>
     </div>
+
+    <script>
+        const form = document.getElementById('bookingForm');
+        const successMessage = document.getElementById('successMessage');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const siteNumber = document.getElementById('siteNumber').value;
+            const services = document.getElementById('services').value;
+
+            // Log the data (you can send this to a server later)
+            console.log('Booking Request:');
+            console.log('Name:', name);
+            console.log('Phone:', phone);
+            console.log('Site Number:', siteNumber);
+            console.log('Services:', services);
+
+            // Show success message
+            successMessage.style.display = 'block';
+
+            // Reset form
+            form.reset();
+
+            // Hide success message after 5 seconds
+            setTimeout(function() {
+                successMessage.style.display = 'none';
+            }, 5000);
+        });
+    </script>
 </body>
 </html>
